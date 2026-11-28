@@ -114,6 +114,11 @@ resume-radar score resume.pdf --jd jd.txt --company Acme --role "SWE Intern" --l
 bullet rewrites; it needs `ANTHROPIC_API_KEY`, and without one the deterministic score
 still runs and the suggestion step reports itself as unavailable.
 
+Connection, timeout, TLS, and HTTP protocol failures during the model request also
+leave the deterministic score intact. Text output reports suggestions as unavailable;
+JSON includes `suggestions_error` and an empty `suggestions` list. The diagnostic names
+the exception type without echoing its message or request data. Requests are not retried.
+
 ## Web service
 
 ```bash

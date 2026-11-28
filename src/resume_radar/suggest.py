@@ -7,9 +7,9 @@ model is an enhancement, not a dependency.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
@@ -45,7 +45,7 @@ class Suggestion:
 
 
 class SuggestionUnavailable(RuntimeError):
-    """Raised when no API key is configured."""
+    """Raised when a key is missing or the model transport fails."""
 
 
 def weak_bullets(doc, report, limit: int = 6) -> list[str]:
@@ -72,7 +72,7 @@ def weak_bullets(doc, report, limit: int = 6) -> list[str]:
 
 def rewrite(bullets: list[str], *, api_key: str | None = None,
             model: str = DEFAULT_MODEL, timeout: int = 60) -> list[Suggestion]:
-    """Ask a model to tighten ``bullets``. Raises if no key is configured."""
+    """Ask a model to tighten bullets; report missing keys/transport as unavailable."""
     key = api_key or os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise SuggestionUnavailable(
@@ -100,8 +100,11 @@ def rewrite(bullets: list[str], *, api_key: str | None = None,
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = json.loads(response.read())
-    except urllib.error.URLError as exc:  # pragma: no cover - network dependent
-        raise SuggestionUnavailable(f"model request failed: {exc}") from exc
+    except (OSError, http.client.HTTPException) as exc:
+        # URLError (including HTTPError), timeouts and TLS errors are OSErrors;
+        # protocol errors such as IncompleteRead use HTTPException instead.
+        # Exception messages can contain request data. Only expose the type.
+        raise SuggestionUnavailable(f"model request failed ({type(exc).__name__})") from exc
 
     text = "".join(block.get("text", "") for block in payload.get("content", []))
     return parse_rewrites(text)
