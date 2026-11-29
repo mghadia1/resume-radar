@@ -113,6 +113,9 @@ resume-radar score resume.pdf --jd jd.txt --company Acme --role "SWE Intern" --l
 `--json` on either command prints machine-readable output. `--suggest` adds model-written
 bullet rewrites; it needs `ANTHROPIC_API_KEY`, and without one the deterministic score
 still runs and the suggestion step reports itself as unavailable.
+Malformed API JSON, encoding, or content fields also report suggestions as unavailable
+while preserving the deterministic score. Response contents are omitted from those
+diagnostics. Valid text blocks are joined in order; blocks without text are ignored.
 
 ## Web service
 

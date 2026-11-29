@@ -45,7 +45,7 @@ class Suggestion:
 
 
 class SuggestionUnavailable(RuntimeError):
-    """Raised when no API key is configured."""
+    """Raised when no key is configured or the API response is unusable."""
 
 
 def weak_bullets(doc, report, limit: int = 6) -> list[str]:
@@ -102,8 +102,17 @@ def rewrite(bullets: list[str], *, api_key: str | None = None,
             payload = json.loads(response.read())
     except urllib.error.URLError as exc:  # pragma: no cover - network dependent
         raise SuggestionUnavailable(f"model request failed: {exc}") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        # Decode errors may include response content. Keep it out of reports.
+        raise SuggestionUnavailable("model response is not valid JSON") from exc
 
-    text = "".join(block.get("text", "") for block in payload.get("content", []))
+    if not isinstance(payload, dict) or not isinstance(payload.get("content"), list):
+        raise SuggestionUnavailable("model response must contain a content list")
+    blocks = payload["content"]
+    if any(not isinstance(block, dict) or not isinstance(block.get("text", ""), str)
+           for block in blocks):
+        raise SuggestionUnavailable("model response contains an invalid content block")
+    text = "".join(block.get("text", "") for block in blocks)
     return parse_rewrites(text)
 
 
