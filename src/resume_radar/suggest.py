@@ -72,7 +72,7 @@ def weak_bullets(doc, report, limit: int = 6) -> list[str]:
 
 def rewrite(bullets: list[str], *, api_key: str | None = None,
             model: str = DEFAULT_MODEL, timeout: int = 60) -> list[Suggestion]:
-    """Ask a model to tighten ``bullets``. Raises if no key is configured."""
+    """Tighten bullets, keeping only replies that echo a submitted original exactly."""
     key = api_key or os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise SuggestionUnavailable(
@@ -104,7 +104,10 @@ def rewrite(bullets: list[str], *, api_key: str | None = None,
         raise SuggestionUnavailable(f"model request failed: {exc}") from exc
 
     text = "".join(block.get("text", "") for block in payload.get("content", []))
-    return parse_rewrites(text)
+    # A model's claimed original is untrusted. Do not associate suggestions with
+    # invented, altered, or unsubmitted bullets (even other bullets on the resume).
+    return [s for s in parse_rewrites(text)
+            if isinstance(s.original, str) and s.original in bullets]
 
 
 def parse_rewrites(text: str) -> list[Suggestion]:
