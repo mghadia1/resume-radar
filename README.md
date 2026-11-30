@@ -114,6 +114,11 @@ resume-radar score resume.pdf --jd jd.txt --company Acme --role "SWE Intern" --l
 bullet rewrites; it needs `ANTHROPIC_API_KEY`, and without one the deterministic score
 still runs and the suggestion step reports itself as unavailable.
 
+Rewrite suggestions are shown only when their `original` exactly matches a bullet
+sent to the model in that request. Unmatched entries are discarded; valid siblings
+keep their response order. This checks source attribution, not the truth of a rewrite:
+review suggested wording for changed facts before using it.
+
 ## Web service
 
 ```bash
