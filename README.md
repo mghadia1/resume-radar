@@ -104,6 +104,9 @@ Find resumes in a folder, with the reasoning for each pick:
 resume-radar scan ~/Documents
 ```
 
+Scanning ranks all eligible files before returning the 50 most confident matches;
+equal-confidence matches keep path order.
+
 Log a run for later comparison:
 
 ```bash
