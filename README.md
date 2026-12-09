@@ -90,6 +90,10 @@ Runtime dependencies are `pdfminer.six` and `pypdf` only. If poppler's `pdftotex
 the path it is used instead, because it preserves reading order better — but it is
 optional, and the test suite never assumes it.
 
+DOCX extraction preserves explicit tabs and line breaks, keeping separated words and
+bullets distinct. Formatting runs within a word remain joined. DOCX page geometry and
+automatic list numbering are not inferred.
+
 ## Use
 
 Score one resume:
