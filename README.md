@@ -234,6 +234,10 @@ and a single percentage hides that.
 python -m pytest -q tests
 ```
 
+CircleCI uses `.circleci/config.yml` to run the full suite on Python 3.12, upload
+JUnit results, and validate the n8n workflow JSON. The configuration must be present
+on the branch being built; the existing connected project runs it on pushes.
+
 91 tests. Fixtures are generated — the PDF is assembled byte by byte in the test module
 and the DOCX is a zip built in memory — so the suite depends on no personal files, no
 network, and no poppler install. The model call is mocked; no test hits the API.
