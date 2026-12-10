@@ -490,9 +490,18 @@ def _docx_text(path: Path) -> str:
     with zipfile.ZipFile(path) as archive:
         xml = archive.read("word/document.xml")
     root = ET.fromstring(xml)
+    text_tag = f"{{{ns['w']}}}t"
+    separators = {
+        f"{{{ns['w']}}}tab": "\t",
+        f"{{{ns['w']}}}br": "\n",
+        f"{{{ns['w']}}}cr": "\n",
+    }
     lines = []
     for para in root.iter(f"{{{ns['w']}}}p"):
-        runs = [node.text or "" for node in para.iter(f"{{{ns['w']}}}t")]
+        # Runs can split a word for formatting. Only explicit Word separators
+        # introduce whitespace; preserve their position among the text nodes.
+        runs = [node.text or "" if node.tag == text_tag else separators.get(node.tag, "")
+                for node in para.iter()]
         joined = "".join(runs).strip()
         if joined:
             lines.append(joined)

@@ -90,6 +90,10 @@ Runtime dependencies are `pdfminer.six` and `pypdf` only. If poppler's `pdftotex
 the path it is used instead, because it preserves reading order better — but it is
 optional, and the test suite never assumes it.
 
+DOCX extraction preserves explicit tabs and line breaks, keeping separated words and
+bullets distinct. Formatting runs within a word remain joined. DOCX page geometry and
+automatic list numbering are not inferred.
+
 ## Use
 
 Score one resume:
@@ -229,6 +233,10 @@ and a single percentage hides that.
 ```bash
 python -m pytest -q tests
 ```
+
+CircleCI uses `.circleci/config.yml` to run the full suite on Python 3.12, upload
+JUnit results, and validate the n8n workflow JSON. The configuration must be present
+on the branch being built; the existing connected project runs it on pushes.
 
 91 tests. Fixtures are generated — the PDF is assembled byte by byte in the test module
 and the DOCX is a zip built in memory — so the suite depends on no personal files, no
