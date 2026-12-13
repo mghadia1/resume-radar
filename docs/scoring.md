@@ -168,6 +168,14 @@ competency itself. A bullet that demonstrates leadership without using any leade
 word is missed — which is a real limitation, and also roughly what a six-second human
 scan would miss.
 
+Terms, including phrases and hyphenated terms, require whole-word boundaries. For
+example, `code reviewer` does not match `code review`, and `from scratchpad` does not
+match `from scratch`. Case and surrounding punctuation do not prevent an exact match.
+Common plurals (`code reviews`, `peer reviews`, `with the teams`, `write-ups`, and
+`root causes`) retain their singular evidence terms.
+This prevents embedded words from becoming evidence; it does not resolve word sense
+or infer teamwork from the purpose of a tool.
+
 ### Verb sense: the bug worth knowing about
 
 The first version of this module was purely lexical, and on a technical resume that
