@@ -128,6 +128,11 @@ leave the deterministic score intact. Text output reports suggestions as unavail
 JSON includes `suggestions_error` and an empty `suggestions` list. The diagnostic names
 the exception type without echoing its message or request data. Requests are not retried.
 
+Rewrite suggestions are shown only when their `original` exactly matches a bullet
+sent to the model in that request. Unmatched entries are discarded; valid siblings
+keep their response order. This checks source attribution, not the truth of a rewrite:
+review suggested wording for changed facts before using it.
+
 ## Web service
 
 ```bash
