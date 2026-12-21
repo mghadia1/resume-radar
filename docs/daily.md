@@ -195,8 +195,12 @@ containers and nonempty lists with no parseable records remain board errors; emp
 boards still succeed.
 
 Both board parsers require titles and posting URLs to be nonblank strings before
-ranking or storage. Valid strings are kept verbatim; this check does not validate
-URL syntax or normalize posting identities.
+ranking or storage. Titles are kept verbatim. Posting URLs must be absolute HTTP(S) URLs with a
+hostname and no credentials. Invalid ports/brackets, backslashes, and raw whitespace
+or control characters are rejected rather than repaired. Accepted URLs retain their
+exact spelling, query, and fragment for identity tracking. An invalid URL skips that
+record; wholly invalid boards follow the board-error path above. This checks link
+shape, not whether the destination exists or is trustworthy.
 
 This was not theoretical. Running against 29 live boards raised
 `http.client.RemoteDisconnected`, which is **not** a `URLError`, and the entire run
