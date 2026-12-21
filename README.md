@@ -90,6 +90,10 @@ Runtime dependencies are `pdfminer.six` and `pypdf` only. If poppler's `pdftotex
 the path it is used instead, because it preserves reading order better — but it is
 optional, and the test suite never assumes it.
 
+DOCX extraction preserves explicit tabs and line breaks, keeping separated words and
+bullets distinct. Formatting runs within a word remain joined. DOCX page geometry and
+automatic list numbering are not inferred.
+
 ## Use
 
 Score one resume:
@@ -252,12 +256,10 @@ and a single percentage hides that.
 python -m pytest -q tests
 ```
 
-`.circleci/config.yml` provides an external CI job using Python 3.12. It installs
-`.[dev,api]`, runs the full test suite, uploads a JUnit test report, and validates the
-n8n workflow JSON. To activate it, connect this repository through CircleCI's GitHub
-App, use `.circleci/config.yml` from the branch being built, and enable push/PR
-triggers. The job needs no project secrets. Adding the file alone does not activate
-CircleCI or replace any required GitHub Actions checks.
+CircleCI uses `.circleci/config.yml` to run the full suite on Python 3.12, upload
+JUnit results, and validate the n8n workflow JSON. The configuration must be present
+on the branch being built; the existing connected project runs it on pushes.
+The job needs no project secrets and retains the GitHub Actions checks.
 
 91 tests. Fixtures are generated — the PDF is assembled byte by byte in the test module
 and the DOCX is a zip built in memory — so the suite depends on no personal files, no
