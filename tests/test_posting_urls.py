@@ -73,7 +73,8 @@ def test_valid_urls_keep_verbatim_identity_and_digest_output(source, url):
     posting, = parse(source, url)
     assert posting.identity == (source, "synthetic", url)
     assert posting.to_dict()["url"] == url
-    assert url in digest.render(jobs.rank("Python", [posting]))
+    # Digest escaping encodes Unicode for display without mutating identity.
+    assert url.replace("é", "%C3%A9") in digest.render(jobs.rank("Python", [posting]))
 
 
 @pytest.mark.parametrize("source", ["greenhouse", "lever"])

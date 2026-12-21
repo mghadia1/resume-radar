@@ -39,6 +39,13 @@ apostrophes, case differences, and whitespace between words. These are read from
 the title and description. A separate affirmative offer still takes precedence.
 Screening is lexical and cannot resolve contradictory policies.
 
+Posting metadata is rendered as literal text: HTML and Markdown syntax is escaped,
+and embedded whitespace is collapsed to keep it within its digest entry. Posting URLs
+use Markdown autolinks with delimiters percent-encoded, preserving query separators
+and existing percent escapes. This affects presentation only; posting identity,
+watchlist storage, and JSON retain the original values. Output escaping does not
+validate URL schemes, credentials, or destination trust.
+
 ## Setup
 
 ```bash
