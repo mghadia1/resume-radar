@@ -71,15 +71,17 @@ def find(folder: str | Path, *, threshold: float = 0.5, limit: int = 50) -> list
 
     ``threshold`` is the minimum confidence to include. A file whose *name* says
     resume passes on that alone; other files must look like one on the inside.
+    All eligible files are scored before the result limit is applied. Equal
+    confidences keep path order; nonpositive limits return no candidates.
     """
     root = Path(folder)
     if not root.is_dir():
         raise NotADirectoryError(f"not a directory: {folder}")
+    if limit <= 0:
+        return []
 
     found: list[Candidate] = []
     for path in sorted(root.rglob("*")):
-        if len(found) >= limit:
-            break
         if not path.is_file() or path.suffix.lower() not in SUPPORTED:
             continue
         if any(part in SKIP_DIRS for part in path.parts):
@@ -93,4 +95,4 @@ def find(folder: str | Path, *, threshold: float = 0.5, limit: int = 50) -> list
         if score >= threshold:
             found.append(Candidate(path, min(score, 1.0), reasons))
 
-    return sorted(found, key=lambda c: -c.confidence)
+    return sorted(found, key=lambda c: -c.confidence)[:limit]
