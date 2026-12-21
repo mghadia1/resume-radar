@@ -62,6 +62,7 @@ BLOCKERS: dict[str, list[str]] = {
         r"not eligible for (?:visa )?sponsorship",
         r"sponsorship is not available",
         r"\b(?:cannot|(?:can|won|don)['’]t)\s+sponsor\b",
+        r"\bdoes(?:\s+not|n['’]t)\s+sponsor\b",
     ],
     "export_control": [
         r"\bitar\b",
