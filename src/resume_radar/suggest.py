@@ -45,7 +45,7 @@ class Suggestion:
 
 
 class SuggestionUnavailable(RuntimeError):
-    """Raised when a key is missing or the model transport fails."""
+    """Raised for a missing key, failed transport, or unusable API response."""
 
 
 def weak_bullets(doc, report, limit: int = 6) -> list[str]:
@@ -105,8 +105,17 @@ def rewrite(bullets: list[str], *, api_key: str | None = None,
         # protocol errors such as IncompleteRead use HTTPException instead.
         # Exception messages can contain request data. Only expose the type.
         raise SuggestionUnavailable(f"model request failed ({type(exc).__name__})") from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        # Decode errors may include response content. Keep it out of reports.
+        raise SuggestionUnavailable("model response is not valid JSON") from exc
 
-    text = "".join(block.get("text", "") for block in payload.get("content", []))
+    if not isinstance(payload, dict) or not isinstance(payload.get("content"), list):
+        raise SuggestionUnavailable("model response must contain a content list")
+    blocks = payload["content"]
+    if any(not isinstance(block, dict) or not isinstance(block.get("text", ""), str)
+           for block in blocks):
+        raise SuggestionUnavailable("model response contains an invalid content block")
+    text = "".join(block.get("text", "") for block in blocks)
     return parse_rewrites(text)
 
 
