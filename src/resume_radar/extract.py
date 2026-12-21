@@ -494,9 +494,18 @@ def _docx_text(path: Path) -> str:
     except (zipfile.BadZipFile, KeyError, ET.ParseError) as exc:
         # Use the same failure contract as PDF extraction so the API returns 422.
         raise ExtractionError(f"could not extract text from {path.name}: {exc}") from exc
+    text_tag = f"{{{ns['w']}}}t"
+    separators = {
+        f"{{{ns['w']}}}tab": "\t",
+        f"{{{ns['w']}}}br": "\n",
+        f"{{{ns['w']}}}cr": "\n",
+    }
     lines = []
     for para in root.iter(f"{{{ns['w']}}}p"):
-        runs = [node.text or "" for node in para.iter(f"{{{ns['w']}}}t")]
+        # Runs can split a word for formatting. Only explicit Word separators
+        # introduce whitespace; preserve their position among the text nodes.
+        runs = [node.text or "" if node.tag == text_tag else separators.get(node.tag, "")
+                for node in para.iter()]
         joined = "".join(runs).strip()
         if joined:
             lines.append(joined)
