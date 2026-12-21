@@ -226,6 +226,12 @@ honest consequence: you cannot compare raw point totals across resumes, only per
 
 ## Multi-column layouts
 
+Column detection runs separately on each page using that page's width. Mixed
+one-/two-column documents are reconstructed in page order, with each two-column
+page using its own gutter. The reported column count is the maximum detected on any
+page. If any page has three or more columns, the document remains unresolved and
+bullet-dependent checks are skipped; a simple page cannot hide an ambiguous one.
+
 Bullet detection reads laid-out text, so column handling decides whether the bullet
 checks see anything real. Columns are found from pdfminer geometry (not
 `pdftotext -bbox-layout`, since poppler is optional and the detection has to work on a
