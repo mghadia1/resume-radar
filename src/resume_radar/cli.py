@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analyze, compare, discover, jobs, keywords, tracker
+from . import ExtractionError, analyze, compare, discover, jobs, keywords, tracker
 
 
 def _print_report(result: dict) -> None:
@@ -307,6 +307,15 @@ def _run_apply(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Report expected extraction failures without hiding programming errors."""
+    try:
+        return _main(argv)
+    except ExtractionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="resume-radar")
     sub = parser.add_subparsers(dest="command", required=True)
 
