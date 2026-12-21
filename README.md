@@ -120,6 +120,11 @@ The rewrite parser ignores malformed entries and keeps valid siblings in order.
 Accepted text is preserved verbatim. This validates response structure, not factual
 accuracy.
 
+Connection, timeout, TLS, and HTTP protocol failures during the model request also
+leave the deterministic score intact. Text output reports suggestions as unavailable;
+JSON includes `suggestions_error` and an empty `suggestions` list. The diagnostic names
+the exception type without echoing its message or request data. Requests are not retried.
+
 ## Web service
 
 ```bash
