@@ -33,6 +33,11 @@ Sponsorship screening recognizes direct `cannot sponsor`, `can't sponsor`,
 curly apostrophes. These are reported as `no_sponsorship` and excluded from both new
 and carried-over picks. Screening remains lexical; a separate affirmative offer to
 sponsor still takes precedence over denial boilerplate elsewhere in the posting.
+Sponsorship screening recognizes direct third-person denials such as “this employer
+does not sponsor visas” and “this company doesn't sponsor visas,” including curly
+apostrophes, case differences, and whitespace between words. These are read from both
+the title and description. A separate affirmative offer still takes precedence.
+Screening is lexical and cannot resolve contradictory policies.
 
 ## Setup
 
