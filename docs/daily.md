@@ -46,6 +46,11 @@ and existing percent escapes. This affects presentation only; posting identity,
 watchlist storage, and JSON retain the original values. Output escaping does not
 validate URL schemes, credentials, or destination trust.
 
+HTML descriptions and list sections exclude `script` and `style` contents before
+screening and keyword scoring, so embedded code cannot supply requirements or offers.
+Lever's `descriptionPlain` is used as plain text. This is text extraction, not a
+browser visibility check: CSS rules and other hidden elements are not evaluated.
+
 ## Setup
 
 ```bash
