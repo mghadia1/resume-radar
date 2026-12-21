@@ -95,11 +95,16 @@ EVIDENCED = "evidenced"
 NOT_EVIDENCED = "not_evidenced"
 NOT_DETECTABLE = "not_detectable"
 
+# Preserve common phrase plurals previously accepted by substring matching,
+# while retaining the canonical lexicon term in the reported evidence.
+PHRASE_PLURALS = {"code review", "peer review", "with the team", "write-up", "root cause"}
+
 
 def _mentions(term: str, text: str) -> bool:
-    if " " in term or "-" in term:
-        return term in text
-    return re.search(rf"\b{re.escape(term)}\b", text) is not None
+    # Phrases need the same boundaries as single words: "code reviewer" does
+    # not evidence "code review", nor does "scratchpad" mean "from scratch".
+    suffix = "s?" if term in PHRASE_PLURALS else ""
+    return re.search(rf"\b{re.escape(term)}{suffix}\b", text) is not None
 
 
 @dataclass
