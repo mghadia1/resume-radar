@@ -102,6 +102,9 @@ Score one resume:
 resume-radar score resume.pdf --jd job-description.txt
 ```
 
+Resume extraction failures print `error: ...` to stderr and exit with status 1.
+They produce no partial score, including with `--json`, and do not append a log row.
+
 Find resumes in a folder, with the reasoning for each pick:
 
 ```bash
