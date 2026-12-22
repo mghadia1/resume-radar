@@ -104,6 +104,12 @@ shipping a check that is wrong more often than right.
 | `tech_casing` | 4 | Tool names use their canonical capitalisation | `javascript`, `Pytorch`, and `postgresql` are the details a technical reviewer notices immediately. Only terms whose lowercase form is not an ordinary English word are checked, so `excel`, `go`, `rust`, and `spark` are deliberately absent — flagging those would be noise. URLs are stripped first, because `github.com` is correct lowercase. |
 | `tense_consistency` | 4 | No dated entry mixes tenses, and no finished role is written in the present tense | Judged **per entry**, because there is no single correct tense for a resume: present is right for a role you still hold and wrong for one you left. Entries are found by their date range, and `Present` / `Current` / `Ongoing` marks the current one. Verbs spelled the same in both tenses (`fit`, `put`, `cut`, `read`) are skipped rather than guessed at. A current role in the present tense is never flagged. |
 
+Tense grouping ends at a standalone standard section heading: Education,
+Experience/Employment/Work History, Skills/Technical Skills/Technologies, or
+Projects/Personal Projects. Matching ignores case and surrounding whitespace.
+Undated bullets in a new section do not inherit the preceding entry's dates;
+they still count toward the other bullet checks. Custom headings are not inferred.
+
 ### Bullets — 37 points
 
 All five are scored against the bullets the extractor detected. If none are detected they

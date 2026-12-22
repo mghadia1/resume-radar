@@ -397,6 +397,11 @@ ENTRY_RANGE_RE = re.compile(
     rf"(?i){_WHEN}\s*(?:[{DASHES}]+|to)\s*(present|current|now|ongoing|{_WHEN})"
 )
 CURRENT_RE = re.compile(r"(?i)\b(present|current|now|ongoing)\b")
+# Standalone headings already recognized by the standard-section scoring check.
+SECTION_HEADER_RE = re.compile(
+    r"(?:education|experience|employment|work\s+history|skills|technical\s+skills|"
+    r"technologies|projects|personal\s+projects)", re.IGNORECASE,
+)
 
 
 @dataclass
@@ -413,16 +418,22 @@ def group_entries(layout_text: str) -> list[Entry]:
     """Split layout text into dated entries, each with the bullets underneath it.
 
     Needed because tense is only judgeable per entry: present tense is correct for a
-    role you still hold and wrong for one you left.
+    role you still hold and wrong for one you left. A standard section heading ends
+    the active entry so undated sections cannot inherit an unrelated date range.
     """
     entries: list[Entry] = []
+    current: Entry | None = None
     for raw in layout_text.splitlines():
+        if SECTION_HEADER_RE.fullmatch(raw.strip()):
+            current = None
+            continue
         match = ENTRY_RANGE_RE.search(raw)
         if match:
-            entries.append(Entry(header=raw.strip(),
-                                 current=bool(CURRENT_RE.search(match.group(1)))))
-        elif entries:
-            entries[-1].lines.append(raw)
+            current = Entry(header=raw.strip(),
+                            current=bool(CURRENT_RE.search(match.group(1))))
+            entries.append(current)
+        elif current is not None:
+            current.lines.append(raw)
 
     for entry in entries:
         entry.bullets = collect_bullets("\n".join(entry.lines))
