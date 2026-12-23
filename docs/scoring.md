@@ -110,6 +110,13 @@ All five are scored against the bullets the extractor detected. If none are dete
 all score zero, which is deliberate: a resume with no parseable bullets has a real
 problem, and silently skipping the checks would hide it.
 
+Standalone standard section headings (education, experience/employment/work history,
+skills/technical skills/technologies, and projects/personal projects) end a bullet
+regardless of case or spacing. They and the following non-bullet section text are
+excluded from that bullet, preventing false length penalties. Longer continuation
+lines containing those words remain part of the bullet. Custom lowercase headings
+remain a heuristic limitation.
+
 | Check | Points | Passes when | Why |
 |---|---|---|---|
 | `quantified` | 10 | ≥60% of bullets contain a digit | The single highest-leverage edit, hence the largest weight. 60% rather than 100% because some genuinely have nothing to count, and demanding a number everywhere invites inventing them. Lists the bullets with no number. |

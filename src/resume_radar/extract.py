@@ -375,7 +375,7 @@ def collect_bullets(layout_text: str) -> list[str]:
         if current:
             stripped = line.strip()
             starts_lower = stripped[:1].islower()
-            is_header = stripped.isupper()
+            is_header = stripped.isupper() or SECTION_HEADER_RE.fullmatch(stripped)
             if starts_lower and not is_header:
                 current.append(stripped)
             else:
@@ -397,6 +397,11 @@ ENTRY_RANGE_RE = re.compile(
     rf"(?i){_WHEN}\s*(?:[{DASHES}]+|to)\s*(present|current|now|ongoing|{_WHEN})"
 )
 CURRENT_RE = re.compile(r"(?i)\b(present|current|now|ongoing)\b")
+# Standalone headings already recognized by the standard-section scoring check.
+SECTION_HEADER_RE = re.compile(
+    r"(?:education|experience|employment|work\s+history|skills|technical\s+skills|"
+    r"technologies|projects|personal\s+projects)", re.IGNORECASE,
+)
 
 
 @dataclass
