@@ -140,7 +140,10 @@ class KeywordMatch:
 
 
 def _normalize(text: str) -> str:
-    return re.sub(r"[^a-z0-9+#./_ -]", " ", text.lower())
+    # PDF spacing and wrapped/pasted text must not split a known skill phrase.
+    # Collapse whitespace before punctuation replacement to keep its boundaries.
+    text = " ".join(text.lower().split())
+    return re.sub(r"[^a-z0-9+#./_ -]", " ", text)
 
 
 def tokenize(text: str) -> set[str]:

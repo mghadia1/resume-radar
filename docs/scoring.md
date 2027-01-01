@@ -133,6 +133,12 @@ remain a heuristic limitation.
 
 ## Job-description matching
 
+Known multiword keyword phrases ignore whitespace differences in resumes and job
+descriptions. Repeated spaces, tabs, nonbreaking spaces, and wrapped lines retain
+the same canonical term, hard-skill classification, and emphasis count. For example,
+`machine  learning` matches `machine learning`. Matching remains lexical and uses
+the existing word and punctuation boundaries; it does not infer synonyms.
+
 A flat "you matched 62% of the words" is close to useless, because the words are not
 equally important. Terms are classified and weighted instead:
 
