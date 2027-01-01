@@ -378,7 +378,7 @@ def collect_bullets(layout_text: str) -> list[str]:
         if current:
             stripped = line.strip()
             starts_lower = stripped[:1].islower()
-            is_header = stripped.isupper()
+            is_header = stripped.isupper() or SECTION_HEADER_RE.fullmatch(stripped)
             if starts_lower and not is_header:
                 current.append(stripped)
             else:
