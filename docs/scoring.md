@@ -273,9 +273,13 @@ columns and re-reading them one at a time is what prevents that, and it is why
 `order_columns` also keeps the full-width lines rather than discarding anything that
 belongs to neither column.
 
-Reconstruction finishes each page before moving to the next: its full-width header,
-left column, right column, then remaining full-width lines. This keeps a multi-page
-document's bullets and dated entries in page order.
+Reconstruction finishes each page before moving to the next. Within a page, each
+text line crossing the detected gutter ends the column band above it: that band's
+left column is read before its right column, followed by the spanning line. This
+keeps full-width middle sections between the columns above and below them, including
+their wrapped bullets and dated entries. Headers and footers retain their position.
+Short headings that do not cross the gutter do not define a band boundary; this is
+still a geometry heuristic, not a general layout parser.
 
 Counting empty bands alone still finds too many. A resume that **right-aligns its
 dates** puts a narrow date column between the two real ones, splitting the empty region
