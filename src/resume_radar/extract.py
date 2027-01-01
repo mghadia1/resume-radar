@@ -91,6 +91,8 @@ class LayoutFacts:
     top_band_pages: set[int] = field(default_factory=set)
     bottom_band_pages: set[int] = field(default_factory=set)
     edge_text: list[str] = field(default_factory=list)
+    #: Widths keyed by page index; pages may have different paper sizes.
+    page_widths: dict[int, float] = field(default_factory=dict)
 
     @property
     def suspicious_fonts(self) -> list[str]:
@@ -211,6 +213,7 @@ def read_pdf(path: Path) -> tuple[list[Line], float, LayoutFacts]:
 
     for number, layout in enumerate(extract_pages(str(path))):
         width = layout.width or width
+        facts.page_widths[number] = width
         facts.pages += 1
         walk(layout, number, layout.height)
 
@@ -418,16 +421,22 @@ def group_entries(layout_text: str) -> list[Entry]:
     """Split layout text into dated entries, each with the bullets underneath it.
 
     Needed because tense is only judgeable per entry: present tense is correct for a
-    role you still hold and wrong for one you left.
+    role you still hold and wrong for one you left. A standard section heading ends
+    the active entry so undated sections cannot inherit an unrelated date range.
     """
     entries: list[Entry] = []
+    current: Entry | None = None
     for raw in layout_text.splitlines():
+        if SECTION_HEADER_RE.fullmatch(raw.strip()):
+            current = None
+            continue
         match = ENTRY_RANGE_RE.search(raw)
         if match:
-            entries.append(Entry(header=raw.strip(),
-                                 current=bool(CURRENT_RE.search(match.group(1)))))
-        elif entries:
-            entries[-1].lines.append(raw)
+            current = Entry(header=raw.strip(),
+                            current=bool(CURRENT_RE.search(match.group(1))))
+            entries.append(current)
+        elif current is not None:
+            current.lines.append(raw)
 
     for entry in entries:
         entry.bullets = collect_bullets("\n".join(entry.lines))
@@ -477,9 +486,10 @@ def load(path: str | Path) -> Document:
 
 
 def _resolve_columns(path: Path) -> tuple[int, bool, str, LayoutFacts]:
-    """Detect column count and, for two columns, rebuild the text in reading order.
+    """Detect gutters per page and rebuild mixed layouts in page order.
 
-    Returns ``(columns, resolved, reordered_text, facts)``. Three or more columns are
+    Returns ``(maximum_columns, resolved, reordered_text, facts)``. Each page uses
+    its own width and gutter. Three or more columns on any page are
     reported unresolved: the reading order is genuinely ambiguous, and guessing it
     would produce bullets that are silently wrong rather than obviously missing.
     """
@@ -488,12 +498,26 @@ def _resolve_columns(path: Path) -> tuple[int, bool, str, LayoutFacts]:
     except Exception:  # pragma: no cover - malformed PDFs fall back to flat text
         return 1, True, "", LayoutFacts()
 
-    gutters = prune_gutters(lines, find_gutters(lines, width))
-    if not gutters:
-        return 1, True, "", facts
-    if len(gutters) > 1:
-        return len(gutters) + 1, False, "", facts
-    return 2, True, order_columns(lines, gutters[0]), facts
+    by_page: dict[int, list[Line]] = {}
+    for line in lines:
+        by_page.setdefault(line.page, []).append(line)
+
+    columns = 1
+    ordered: list[str] = []
+    for number in sorted(by_page):
+        page_lines = by_page[number]
+        page_width = facts.page_widths.get(number, width)
+        gutters = prune_gutters(page_lines, find_gutters(page_lines, page_width))
+        columns = max(columns, len(gutters) + 1)
+        if len(gutters) == 1:
+            ordered.append(order_columns(page_lines, gutters[0]))
+        else:
+            ordered.append("\n".join(line.text for line in sorted(
+                page_lines, key=lambda line: line.top)))
+    if columns > 2:
+        return columns, False, "", facts
+    # Keep the original extractor's layout for wholly single-column documents.
+    return columns, True, "\n".join(ordered) if columns == 2 else "", facts
 
 
 def _docx_text(path: Path) -> str:
