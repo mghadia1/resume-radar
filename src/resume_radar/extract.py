@@ -322,37 +322,33 @@ def prune_gutters(lines: list[Line], gutters: list[float], *,
 
 
 def order_columns(lines: list[Line], gutter: float) -> str:
-    """Re-read two-column pages in page order, one column at a time.
+    """Re-read two-column pages in page order, one column band at a time.
 
-    Lines that span the gutter are full-width - the name header, a horizontal rule,
-    a section that breaks out of the columns. They belong to neither column and must
-    not be dropped, so they are placed by where they sit relative to the columnar
-    body: above it, or after it.
+    A line spanning the gutter ends the band above it. Finish that band's left
+    column and then its right column before emitting the spanning line, so a
+    full-width middle section stays between the columns above and below it.
     """
     by_page: dict[int, list[Line]] = {}
     for line in lines:
         by_page.setdefault(line.page, []).append(line)
 
     ordered: list[Line] = []
-    key = lambda ln: ln.top  # noqa: E731 - a sort key, not a function
     for page in sorted(by_page):
-        # Classify spanning lines relative to this page's body. Sorting all left
-        # columns before all right columns jumps forward and backward across pages.
-        page_lines = by_page[page]
-        left = [ln for ln in page_lines if ln.x1 <= gutter]
-        right = [ln for ln in page_lines if ln.x0 >= gutter]
-        spanning = [ln for ln in page_lines if ln.x0 < gutter < ln.x1]
-        body = left + right
-        if not body:
-            ordered.extend(sorted(page_lines, key=key))
-            continue
-
-        top = min(key(ln) for ln in body)
-        header = [ln for ln in spanning if key(ln) < top]
-        rest = [ln for ln in spanning if key(ln) >= top]
-
-        ordered.extend(sorted(header, key=key) + sorted(left, key=key)
-                       + sorted(right, key=key) + sorted(rest, key=key))
+        left: list[Line] = []
+        right: list[Line] = []
+        for line in sorted(by_page[page], key=lambda ln: ln.top):
+            if line.x1 <= gutter:
+                left.append(line)
+            elif line.x0 >= gutter:
+                right.append(line)
+            else:
+                ordered.extend(left)
+                ordered.extend(right)
+                ordered.append(line)
+                left.clear()
+                right.clear()
+        ordered.extend(left)
+        ordered.extend(right)
     return "\n".join(ln.text for ln in ordered)
 
 
