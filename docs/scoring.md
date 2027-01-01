@@ -104,11 +104,24 @@ shipping a check that is wrong more often than right.
 | `tech_casing` | 4 | Tool names use their canonical capitalisation | `javascript`, `Pytorch`, and `postgresql` are the details a technical reviewer notices immediately. Only terms whose lowercase form is not an ordinary English word are checked, so `excel`, `go`, `rust`, and `spark` are deliberately absent — flagging those would be noise. URLs are stripped first, because `github.com` is correct lowercase. |
 | `tense_consistency` | 4 | No dated entry mixes tenses, and no finished role is written in the present tense | Judged **per entry**, because there is no single correct tense for a resume: present is right for a role you still hold and wrong for one you left. Entries are found by their date range, and `Present` / `Current` / `Ongoing` marks the current one. Verbs spelled the same in both tenses (`fit`, `put`, `cut`, `read`) are skipped rather than guessed at. A current role in the present tense is never flagged. |
 
+Tense grouping ends at a standalone standard section heading: Education,
+Experience/Employment/Work History, Skills/Technical Skills/Technologies, or
+Projects/Personal Projects. Matching ignores case and surrounding whitespace.
+Undated bullets in a new section do not inherit the preceding entry's dates;
+they still count toward the other bullet checks. Custom headings are not inferred.
+
 ### Bullets — 37 points
 
 All five are scored against the bullets the extractor detected. If none are detected they
 all score zero, which is deliberate: a resume with no parseable bullets has a real
 problem, and silently skipping the checks would hide it.
+
+Standalone standard section headings (education, experience/employment/work history,
+skills/technical skills/technologies, and projects/personal projects) end a bullet
+regardless of case or spacing. They and the following non-bullet section text are
+excluded from that bullet, preventing false length penalties. Longer continuation
+lines containing those words remain part of the bullet. Custom lowercase headings
+remain a heuristic limitation.
 
 | Check | Points | Passes when | Why |
 |---|---|---|---|
@@ -231,6 +244,12 @@ same file now scores 9.3% (8/86), and `max_score` varies by document, which is t
 honest consequence: you cannot compare raw point totals across resumes, only percentages.
 
 ## Multi-column layouts
+
+Column detection runs separately on each page using that page's width. Mixed
+one-/two-column documents are reconstructed in page order, with each two-column
+page using its own gutter. The reported column count is the maximum detected on any
+page. If any page has three or more columns, the document remains unresolved and
+bullet-dependent checks are skipped; a simple page cannot hide an ambiguous one.
 
 Bullet detection reads laid-out text, so column handling decides whether the bullet
 checks see anything real. Columns are found from pdfminer geometry (not
